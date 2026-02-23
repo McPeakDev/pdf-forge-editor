@@ -1,0 +1,200 @@
+/* ═══════════════════════════════════════════════════════
+   PDF Forge Editor — Global Styles
+   ═══════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #13151a;
+  --surface: #1c1f26;
+  --surface2: #242830;
+  --surface3: #2c3040;
+  --border: #32374a;
+  --border-dim: #262b38;
+  --accent: #4e8ef7;
+  --accent-glow: rgba(78, 142, 247, 0.15);
+  --accent-dim: #2c5dcc;
+  --text: #dde2ef;
+  --text-dim: #6b7590;
+  --text-muted: #4a5068;
+  --success: #3ecf6a;
+  --danger: #ef4444;
+  --danger-dim: rgba(239, 68, 68, 0.15);
+  --canvas-bg: #e8eaf0;
+}
+
+[data-theme="light"] {
+  --bg: #eef0f5;
+  --surface: #f9fafc;
+  --surface2: #f0f2f7;
+  --surface3: #e8ebf4;
+  --border: #d0d5e8;
+  --border-dim: #e2e6f2;
+  --accent: #2563eb;
+  --accent-glow: rgba(37, 99, 235, 0.12);
+  --accent-dim: #1d4ed8;
+  --text: #111827;
+  --text-dim: #4b5680;
+  --text-muted: #9da3be;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --danger-dim: rgba(220, 38, 38, 0.1);
+  --canvas-bg: #dfe2ea;
+}
+
+:root {
+
+  --sidebar-w: 220px;
+  --props-w: 264px;
+  --toolbar-h: 44px;
+
+  font-family:
+    "Inter",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background: var(--bg);
+  height: 100vh;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Scrollbars ── */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* ── Buttons ── */
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text);
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+  line-height: 1.4;
+}
+button:hover {
+  background: var(--surface3);
+  border-color: var(--text-muted);
+}
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 500;
+}
+button.primary:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent-dim);
+}
+button.danger {
+  background: var(--danger-dim);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+button.danger:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ── Inputs ── */
+input,
+textarea,
+select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.12s;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+select {
+  padding-right: 4px;
+}
+textarea {
+  resize: vertical;
+  min-height: 52px;
+  line-height: 1.5;
+}
+
+/* ── Label ── */
+label {
+  display: block;
+  color: var(--text-dim);
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  font-weight: 500;
+}
+
+/* ── Section title ── */
+.section-title {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 6px 12px 5px;
+  border-bottom: 1px solid var(--border-dim);
+  background: var(--surface);
+}
+
+/* ── Tag badge ── */
+.tag-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: "Cascadia Code", "Fira Code", monospace;
+  background: rgba(78, 142, 247, 0.1);
+  color: var(--accent);
+  border: 1px solid rgba(78, 142, 247, 0.25);
+  letter-spacing: 0.02em;
+}
