@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "editor/**"
+      - "**"
       - ".github/workflows/deploy-editor.yml"
   workflow_dispatch:
 
@@ -30,20 +30,20 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: editor/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
-        working-directory: editor
+        working-directory: .
         run: npm ci
 
       - name: Build
-        working-directory: editor
+        working-directory: .
         run: npm run build
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: editor/dist
+          path: dist
 
   deploy:
     needs: build
