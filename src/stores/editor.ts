@@ -7,6 +7,7 @@ import type {
 } from "../types/template";
 import { exportHtml } from "../utils/htmlExport";
 import { importHtml } from "../utils/htmlImport";
+import { ensureBase64ImageSrc } from "../utils/image";
 
 // ---------------------------------------------------------------------------
 // Unique-ID generator
@@ -221,8 +222,29 @@ export const useEditorStore = defineStore("editor", () => {
     return exportHtml(doc.value);
   }
 
-  function loadHtml(html: string) {
+  async function loadHtml(html: string) {
     const imported = importHtml(html, doc.value.title);
+
+    // Normalize image sources to base64 where possible
+    async function normalize(nodes: TemplateNode[]) {
+      for (const n of nodes) {
+        if (n.tag === "img" && n.src) {
+          try {
+            // convert remote or non-base64 data: URIs to base64 data URLs
+            // fall back to the original value on failure
+            // eslint-disable-next-line no-await-in-loop
+            const normalized = await ensureBase64ImageSrc(n.src);
+            n.src = normalized;
+          } catch {
+            // ignore and keep original
+          }
+        }
+        if (n.children && n.children.length > 0) await normalize(n.children);
+      }
+    }
+
+    await normalize(imported.nodes);
+
     doc.value = imported;
     selectedId.value = null;
     snapshot();

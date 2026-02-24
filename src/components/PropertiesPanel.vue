@@ -2,6 +2,7 @@
 import { ref, computed, watch } from "vue";
 import { useEditorStore } from "../stores/editor";
 import { SUPPORTED_CLASSES, CLASS_GROUPS } from "../types/template";
+import { ensureBase64ImageSrc } from "../utils/image";
 
 const store = useEditorStore();
 
@@ -11,6 +12,7 @@ const localStyle = ref("");
 const localText = ref("");
 const localSrc = ref("");
 const localTag = ref<string>("");
+const fileInput = ref<HTMLInputElement | null>(null);
 
 watch(
   () => store.selectedNode,
@@ -25,13 +27,23 @@ watch(
   { immediate: true },
 );
 
-function commit() {
+async function commit() {
   if (!store.selectedNode) return;
+
+  let srcToSet: string | undefined = localSrc.value || undefined;
+  if (localTag.value === "img") {
+    try {
+      srcToSet = await ensureBase64ImageSrc(localSrc.value || undefined);
+    } catch {
+      srcToSet = localSrc.value || undefined;
+    }
+  }
+
   store.updateNode(store.selectedNode.id, {
     classes: localClasses.value,
     inlineStyle: localStyle.value,
     text: localText.value,
-    src: localSrc.value || undefined,
+    src: srcToSet,
   });
 }
 
@@ -121,6 +133,22 @@ function addChild() {
   store.selectNode(node.id);
 }
 
+function onUploadClick() {
+  fileInput.value?.click();
+}
+
+function onFileSelected(e: Event) {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    localSrc.value = reader.result as string;
+    await commit();
+  };
+  reader.readAsDataURL(file);
+}
+
 // ── Groups ───────────────────────────────────────────────────────────
 const openGroups = ref<Set<string>>(new Set(CLASS_GROUPS));
 function toggleGroup(g: string) {
@@ -190,6 +218,17 @@ const hasText = computed(() => TEXT_TAGS.has(localTag.value));
           v-model="localSrc"
           @input="commit"
           placeholder="https://…"
+        />
+        <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+          <button class="secondary" @click="onUploadClick()">Upload image</button>
+          <small style="color:var(--text-dim);font-size:12px">or paste a URL / data URI above</small>
+        </div>
+        <input
+          ref="fileInput"
+          type="file"
+          accept="image/*"
+          style="display:none"
+          @change="onFileSelected"
         />
         <label style="margin-top: 6px">Inline style (width/height)</label>
         <input

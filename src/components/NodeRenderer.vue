@@ -231,8 +231,8 @@ const computedStyleStr = computed(() => {
 // (Handled via CSS list-style on the preview page)
 
 // Table-structure elements must NOT be draggable — it suppresses dblclick in browsers
-const TABLE_STRUCT = new Set(['table', 'tr', 'td', 'th'])
-const isDraggable = computed(() => !TABLE_STRUCT.has(props.node.tag))
+const TABLE_STRUCT = new Set(["table", "tr", "td", "th"]);
+const isDraggable = computed(() => !TABLE_STRUCT.has(props.node.tag));
 </script>
 
 <template>
@@ -261,21 +261,35 @@ const isDraggable = computed(() => !TABLE_STRUCT.has(props.node.tag))
       &lt;{{ node.tag }}&gt;
     </span>
 
-    <!-- Image placeholder -->
+    <!-- Image: render actual <img> when src available, otherwise show placeholder -->
     <template v-if="node.tag === 'img'">
-      <div class="img-placeholder">
-        <span style="font-size: 18px">🖼</span>
-        <span
-          style="
-            font-size: 10px;
-            color: #888;
-            word-break: break-all;
-            max-width: 120px;
-          "
-        >
-          {{ node.src ? node.src.substring(0, 40) + "…" : "No src set" }}
-        </span>
-      </div>
+      <template v-if="node.src">
+        <!-- The outer wrapper <div> already carries computedStyleStr (width/height).
+             The inner <img> should fill that container rather than re-applying
+             the same dimensions, which can conflict with img-element's height:auto. -->
+        <img
+          :src="node.src"
+          :alt="node.text || ''"
+          class="img-element"
+          @click.stop="select"
+          draggable="false"
+        />
+      </template>
+      <template v-else>
+        <div class="img-placeholder">
+          <span style="font-size: 18px">🖼</span>
+          <span
+            style="
+              font-size: 10px;
+              color: #888;
+              word-break: break-all;
+              max-width: 120px;
+            "
+          >
+            No src set
+          </span>
+        </div>
+      </template>
     </template>
 
     <!-- Inline text editor -->
@@ -398,6 +412,20 @@ const isDraggable = computed(() => !TABLE_STRUCT.has(props.node.tag))
   resize: none;
   min-height: 2.4em;
   line-height: 1.5;
+}
+
+/* Image preview styles */
+.img-element {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.img-placeholder {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #6b7280;
 }
 
 /* ── Image placeholder ── */
